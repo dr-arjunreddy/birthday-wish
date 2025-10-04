@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Happy Birthday Website 🎉</title>
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  text-align:center;
+  background:linear-gradient(135deg,#e21284,#0fa441);
+  color:#333;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+}
+.container{
+  width:90%;
+  max-width:500px;
+  background:white;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 0 15px rgba(0,0,0,.2);
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:5; /* ABOVE canvas */
+}
+h1{color:#ff4081;margin-bottom:20px;}
+.btn{
+  display:inline-block;
+  padding:10px 20px;
+  background:#ff4081;
+  color:#fff;
+  border-radius:10px;
+  text-decoration:none;
+  cursor:pointer;
+  margin-top:20px;
+}
+.btn:hover{background:#e73370;}
+.photo{
+  width:100%;
+  border-radius:15px;
+  margin-bottom:20px;
+}
+.quote-text{
+  font-size:1.1rem;
+  color:#444;
+  font-style:italic;
+  margin-top:10px;
+  line-height:1.5;
+  text-align:justify;
+}
+.hidden{display:none;}
+.animate-text{animation:bounce 2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+/* Canvas for Confetti & Balloons */
+canvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:1; /* BELOW container */
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<!-- PAGE 1 -->
+<div id="page1" class="container">
+  <h1 class="animate-text">🎉 Happy Birthday DR. Arjun Reddy 🎂</h1>
+  <p>Wishing you a day filled with smiles, laughter and joy 💖</p>
+  <button class="btn" onclick="nextPage(2)">Next ➡</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="container hidden">
+  <h1>🎈 Time Since You Were Born 🎈</h1>
+  <input type="date" id="dob">
+  <button class="btn" onclick="startAgeCounter()">Show My Age</button>
+  <div id="ageDisplay" style="margin-top:20px;"></div>
+  <button class="btn" onclick="nextPage(3)">Next ➡</button>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="container hidden">
+  <img src="your-photo.jpg" alt="Birthday" class="photo">
+  <p class="quote-text">
+    “You are a light that brightens my life.  
+    May your birthday be as beautiful as your heart 💕  
+    Doctor, thank you for your exceptional care and dedication.  
+    Wishing you a very Happy Birthday and a year filled with success and happiness!”
+  </p>
+  <button class="btn" onclick="nextPage(4)">Next ➡</button>
+</div>
+
+<!-- PAGE 4 -->
+<div id="page4" class="container hidden">
+  <h1>🎈 Balloons Blast for You 🎈</h1>
+  <p>May your day rise as high as these balloons — full of happiness and success 🎉</p>
+  <button class="btn" onclick="nextPage(1)">🏠 Back to Start</button>
+</div>
+
+<script>
+/* ---------- PAGE NAVIGATION ---------- */
+function nextPage(n){
+  document.querySelectorAll('.container').forEach(d=>d.classList.add('hidden'));
+  document.getElementById('page'+n).classList.remove('hidden');
+  clearCanvas();
+
+  // start effects for specific pages
+  if(n===1) startConfetti();
+  if(n===4) startBalloons();
+}
+
+/* ---------- AGE COUNTER ---------- */
+function startAgeCounter(){
+  const dob=document.getElementById("dob").value;
+  if(!dob){alert("Please enter your date of birth!");return;}
+  const birthDate=new Date(dob);
+  function update(){
+    const now=new Date();
+    const diff=now-birthDate;
+    const s=Math.floor(diff/1000);
+    const m=Math.floor(s/60);
+    const h=Math.floor(m/60);
+    const d=Math.floor(h/24);
+    const y=Math.floor(d/365);
+    const mo=Math.floor((d%365)/30);
+    document.getElementById("ageDisplay").innerHTML=
+      `<h3>🎂 You are:</h3>
+       <p>${y} Years, ${mo} Months, ${d%30} Days</p>
+       <p>${h%24} Hours, ${m%60} Minutes, ${s%60} Seconds old!</p>`;
+  }
+  update();
+  setInterval(update,1000);
+}
+
+/* ---------- CANVAS SETUP ---------- */
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+let particles=[],balloons=[],confettiRunning=false,balloonRunning=false;
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+window.addEventListener('resize',resize);
+resize();
+
+/* ---------- CONFETTI ---------- */
+function startConfetti(){
+  confettiRunning=true;
+  particles=Array.from({length:150},()=>({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*6+2,
+    d:Math.random()*20,
+    color:`hsl(${Math.random()*360},100%,70%)`,
+  }));
+  animateConfetti();
+}
+function animateConfetti(){
+  if(!confettiRunning)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.fillStyle=p.color;
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+  });
+  particles.forEach(p=>{
+    p.y+=Math.cos(p.d)+1+p.r/2;
+    p.x+=Math.sin(0.5);
+    if(p.y>canvas.height){p.y=0;p.x=Math.random()*canvas.width;}
+  });
+  requestAnimationFrame(animateConfetti);
+}
+
+/* ---------- BALLOONS ---------- */
+function startBalloons(){
+  balloonRunning=true;
+  balloons=Array.from({length:25},()=>({
+    x:Math.random()*canvas.width,
+    y:canvas.height+Math.random()*200,
+    r:25+Math.random()*25,
+    color:`hsl(${Math.random()*360},90%,60%)`,
+    speed:1.5+Math.random()*2.5
+  }));
+  animateBalloons();
+}
+function animateBalloons(){
+  if(!balloonRunning)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  balloons.forEach(b=>{
+    ctx.beginPath();
+    ctx.fillStyle=b.color;
+    ctx.ellipse(b.x,b.y,b.r*0.7,b.r,0,0,Math.PI*2);
+    ctx.fill();
+    b.y-=b.speed;
+    if(b.y<-50){b.y=canvas.height+100;b.x=Math.random()*canvas.width;}
+  });
+  requestAnimationFrame(animateBalloons);
+}
+function clearCanvas(){
+  confettiRunning=false;
+  balloonRunning=false;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+startConfetti(); // show on first page
+</script>
+</body>
+</html>
